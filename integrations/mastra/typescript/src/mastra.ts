@@ -4488,6 +4488,14 @@ export class MastraAgent extends AbstractAgent {
         if (this.untilIdle) {
           streamOptions.untilIdle = this.untilIdle;
         }
+        // A durable agent keeps its stream open across a tool suspension unless
+        // the caller asks it to close there, so `fullStream` never ends, no
+        // RUN_FINISHED (and no interrupt) reaches the client, and the request
+        // hangs until the run is resumed or times out. Mastra's docs name this
+        // caller when explaining the option, and `resumeStream` already
+        // defaults it to `true` — only the first `stream()` needs telling.
+        // Inert for agents that never suspend.
+        streamOptions.closeOnSuspend = true;
         if (this.tracingOptions) {
           streamOptions.tracingOptions = this.tracingOptions;
         }
